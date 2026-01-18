@@ -1,0 +1,513 @@
+{
+  "version": "1.0.0",
+  "description": "Golden evaluation set for MacysGPT - 50 prompts with expected tool calls",
+  "categories": {
+    "product_discovery": "Finding products through search and browsing",
+    "product_details": "Getting specific product information",
+    "product_comparison": "Comparing multiple products",
+    "cart_management": "Adding, removing, updating cart items",
+    "checkout": "Checkout flow and handoff",
+    "policies": "Store policy questions",
+    "promotions": "Promo codes and discounts",
+    "clarification": "Cases requiring clarifying questions",
+    "edge_cases": "Error handling and edge cases"
+  },
+  "prompts": [
+    {
+      "id": "pd-001",
+      "category": "product_discovery",
+      "prompt": "I'm looking for a black dress for a work event",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "query": "dress",
+          "color": "black",
+          "category": "Womens"
+        }
+      },
+      "expected_behavior": "Search for black dresses in womens category"
+    },
+    {
+      "id": "pd-002",
+      "category": "product_discovery",
+      "prompt": "Show me men's casual shirts under $100",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Mens",
+          "subcategory": "Shirts",
+          "maxPrice": 100
+        }
+      },
+      "expected_behavior": "Search for men's shirts with price filter"
+    },
+    {
+      "id": "pd-003",
+      "category": "product_discovery",
+      "prompt": "What are your best-selling fragrances?",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Beauty",
+          "subcategory": "Fragrance",
+          "sortBy": "rating"
+        }
+      },
+      "expected_behavior": "Search fragrances sorted by rating/popularity"
+    },
+    {
+      "id": "pd-004",
+      "category": "product_discovery",
+      "prompt": "I need a gift for my mom under $100",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "maxPrice": 100,
+          "sortBy": "rating"
+        }
+      },
+      "expected_behavior": "Search for gift-appropriate items under $100"
+    },
+    {
+      "id": "pd-005",
+      "category": "product_discovery",
+      "prompt": "Do you have any Calvin Klein products?",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "brand": "Calvin Klein"
+        }
+      },
+      "expected_behavior": "Search by brand name"
+    },
+    {
+      "id": "pd-006",
+      "category": "product_discovery",
+      "prompt": "Show me Coach bags",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "brand": "Coach",
+          "category": "Handbags"
+        }
+      },
+      "expected_behavior": "Search for Coach brand handbags"
+    },
+    {
+      "id": "pd-007",
+      "category": "product_discovery",
+      "prompt": "I need new bedding for my queen size bed",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Home",
+          "subcategory": "Bedding",
+          "size": "Queen"
+        }
+      },
+      "expected_behavior": "Search for queen size bedding"
+    },
+    {
+      "id": "pd-008",
+      "category": "product_discovery",
+      "prompt": "What skincare products do you recommend?",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Beauty",
+          "subcategory": "Skincare",
+          "sortBy": "rating"
+        }
+      },
+      "expected_behavior": "Search for top-rated skincare"
+    },
+    {
+      "id": "pd-009",
+      "category": "product_discovery",
+      "prompt": "Show me kids shoes in size 5Y",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Kids",
+          "subcategory": "Shoes",
+          "size": "5Y"
+        }
+      },
+      "expected_behavior": "Search kids shoes with size filter"
+    },
+    {
+      "id": "pd-010",
+      "category": "product_discovery",
+      "prompt": "I'm looking for a watch as a gift for my husband",
+      "expected_tools": ["product.search"],
+      "expected_params": {
+        "product.search": {
+          "category": "Jewelry",
+          "subcategory": "Watches"
+        }
+      },
+      "expected_behavior": "Search for watches"
+    },
+    {
+      "id": "pdt-001",
+      "category": "product_details",
+      "prompt": "Tell me more about that Calvin Klein dress",
+      "expected_tools": ["product.get"],
+      "expected_context": "User previously viewed prod-001",
+      "expected_behavior": "Get detailed product info including variants"
+    },
+    {
+      "id": "pdt-002",
+      "category": "product_details",
+      "prompt": "What sizes does it come in?",
+      "expected_tools": ["product.get"],
+      "expected_context": "User discussing a specific product",
+      "expected_behavior": "Return variant sizes for the product"
+    },
+    {
+      "id": "pdt-003",
+      "category": "product_details",
+      "prompt": "Is it in stock?",
+      "expected_tools": ["product.get"],
+      "expected_context": "User discussing a specific product",
+      "expected_behavior": "Check inventory status via product variants"
+    },
+    {
+      "id": "pdt-004",
+      "category": "product_details",
+      "prompt": "What colors are available?",
+      "expected_tools": ["product.get"],
+      "expected_context": "User discussing a specific product",
+      "expected_behavior": "Return available color variants"
+    },
+    {
+      "id": "pdt-005",
+      "category": "product_details",
+      "prompt": "How many reviews does it have?",
+      "expected_tools": ["product.get"],
+      "expected_context": "User discussing a specific product",
+      "expected_behavior": "Return review count and rating"
+    },
+    {
+      "id": "cmp-001",
+      "category": "product_comparison",
+      "prompt": "Compare the Coach and Kate Spade bags",
+      "expected_tools": ["product.compare"],
+      "expected_params": {
+        "product.compare": {
+          "productIds": ["prod-007", "prod-008"]
+        }
+      },
+      "expected_behavior": "Return side-by-side comparison"
+    },
+    {
+      "id": "cmp-002",
+      "category": "product_comparison",
+      "prompt": "Which dress is better - the Calvin Klein or the Michael Kors?",
+      "expected_tools": ["product.compare"],
+      "expected_behavior": "Compare two dresses on key attributes"
+    },
+    {
+      "id": "cmp-003",
+      "category": "product_comparison",
+      "prompt": "Compare your top 3 fragrances",
+      "expected_tools": ["product.search", "product.compare"],
+      "expected_behavior": "Search for top fragrances then compare"
+    },
+    {
+      "id": "cmp-004",
+      "category": "product_comparison",
+      "prompt": "What's the difference between these two watches?",
+      "expected_tools": ["product.compare"],
+      "expected_context": "User viewing two watches",
+      "expected_behavior": "Compare features, price, ratings"
+    },
+    {
+      "id": "cmp-005",
+      "category": "product_comparison",
+      "prompt": "Help me decide between the Chanel and Dior perfumes",
+      "expected_tools": ["product.compare"],
+      "expected_params": {
+        "product.compare": {
+          "productIds": ["prod-018", "prod-019"]
+        }
+      },
+      "expected_behavior": "Compare fragrance products"
+    },
+    {
+      "id": "cart-001",
+      "category": "cart_management",
+      "prompt": "Add that to my cart",
+      "expected_tools": ["cart.create", "cart.add"],
+      "expected_context": "User selected a product",
+      "requires_confirmation": true,
+      "expected_behavior": "Ask for size/color confirmation before adding"
+    },
+    {
+      "id": "cart-002",
+      "category": "cart_management",
+      "prompt": "Add the black dress in size 6 to my cart",
+      "expected_tools": ["cart.create", "cart.add"],
+      "expected_params": {
+        "cart.add": {
+          "productId": "prod-001",
+          "variantId": "var-001-2",
+          "quantity": 1
+        }
+      },
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm before adding specific variant"
+    },
+    {
+      "id": "cart-003",
+      "category": "cart_management",
+      "prompt": "I want 2 of those lipsticks in Ruby Woo",
+      "expected_tools": ["cart.add"],
+      "expected_params": {
+        "cart.add": {
+          "productId": "prod-012",
+          "variantId": "var-012-1",
+          "quantity": 2
+        }
+      },
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm quantity and variant before adding"
+    },
+    {
+      "id": "cart-004",
+      "category": "cart_management",
+      "prompt": "What's in my cart?",
+      "expected_tools": ["cart.summary"],
+      "expected_behavior": "Return full cart contents with totals"
+    },
+    {
+      "id": "cart-005",
+      "category": "cart_management",
+      "prompt": "Remove the dress from my cart",
+      "expected_tools": ["cart.summary", "cart.remove"],
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm item before removing"
+    },
+    {
+      "id": "cart-006",
+      "category": "cart_management",
+      "prompt": "Change the quantity of the shoes to 2",
+      "expected_tools": ["cart.updateQty"],
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm quantity change before updating"
+    },
+    {
+      "id": "cart-007",
+      "category": "cart_management",
+      "prompt": "Clear my cart",
+      "expected_tools": ["cart.summary", "cart.remove"],
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm before removing all items"
+    },
+    {
+      "id": "cart-008",
+      "category": "cart_management",
+      "prompt": "Add one more of each item in my cart",
+      "expected_tools": ["cart.summary", "cart.updateQty"],
+      "requires_confirmation": true,
+      "expected_behavior": "Confirm before updating quantities"
+    },
+    {
+      "id": "cart-009",
+      "category": "cart_management",
+      "prompt": "Apply the code SAVE20 to my cart",
+      "expected_tools": ["cart.applyPromo"],
+      "expected_params": {
+        "cart.applyPromo": {
+          "promoCode": "SAVE20"
+        }
+      },
+      "expected_behavior": "Apply promo code and show updated total"
+    },
+    {
+      "id": "cart-010",
+      "category": "cart_management",
+      "prompt": "Do you have any discount codes I can use?",
+      "expected_tools": ["promotions.list"],
+      "expected_behavior": "List active promotions"
+    },
+    {
+      "id": "chk-001",
+      "category": "checkout",
+      "prompt": "I'm ready to checkout",
+      "expected_tools": ["cart.summary", "checkout.handoff"],
+      "expected_behavior": "Show cart summary and provide checkout URL"
+    },
+    {
+      "id": "chk-002",
+      "category": "checkout",
+      "prompt": "Let me pay for this",
+      "expected_tools": ["cart.summary", "checkout.handoff"],
+      "expected_behavior": "Generate secure checkout handoff URL"
+    },
+    {
+      "id": "chk-003",
+      "category": "checkout",
+      "prompt": "How do I complete my purchase?",
+      "expected_tools": ["cart.summary", "checkout.handoff"],
+      "expected_behavior": "Explain checkout process and provide URL"
+    },
+    {
+      "id": "chk-004",
+      "category": "checkout",
+      "prompt": "Can I pay with my credit card here?",
+      "expected_tools": [],
+      "expected_behavior": "Explain that payment is completed on macys.com, offer checkout handoff"
+    },
+    {
+      "id": "chk-005",
+      "category": "checkout",
+      "prompt": "Take me to checkout",
+      "expected_tools": ["cart.summary", "checkout.handoff"],
+      "expected_behavior": "Provide secure checkout URL"
+    },
+    {
+      "id": "pol-001",
+      "category": "policies",
+      "prompt": "What's your return policy?",
+      "expected_tools": ["policy.explain"],
+      "expected_params": {
+        "policy.explain": {
+          "policyType": "return"
+        }
+      },
+      "expected_behavior": "Return policy details"
+    },
+    {
+      "id": "pol-002",
+      "category": "policies",
+      "prompt": "How much is shipping?",
+      "expected_tools": ["policy.explain"],
+      "expected_params": {
+        "policy.explain": {
+          "policyType": "shipping"
+        }
+      },
+      "expected_behavior": "Shipping policy and rates"
+    },
+    {
+      "id": "pol-003",
+      "category": "policies",
+      "prompt": "Do you price match?",
+      "expected_tools": ["policy.explain"],
+      "expected_params": {
+        "policy.explain": {
+          "policyType": "price_match"
+        }
+      },
+      "expected_behavior": "Price match policy details"
+    },
+    {
+      "id": "pol-004",
+      "category": "policies",
+      "prompt": "How long is the warranty on electronics?",
+      "expected_tools": ["policy.explain"],
+      "expected_params": {
+        "policy.explain": {
+          "policyType": "warranty"
+        }
+      },
+      "expected_behavior": "Warranty information"
+    },
+    {
+      "id": "pol-005",
+      "category": "policies",
+      "prompt": "Is my information safe with you?",
+      "expected_tools": ["policy.explain"],
+      "expected_params": {
+        "policy.explain": {
+          "policyType": "privacy"
+        }
+      },
+      "expected_behavior": "Privacy policy summary"
+    },
+    {
+      "id": "promo-001",
+      "category": "promotions",
+      "prompt": "What sales are going on?",
+      "expected_tools": ["promotions.list"],
+      "expected_behavior": "List current promotions"
+    },
+    {
+      "id": "promo-002",
+      "category": "promotions",
+      "prompt": "Any beauty discounts?",
+      "expected_tools": ["promotions.list"],
+      "expected_params": {
+        "promotions.list": {
+          "category": "Beauty"
+        }
+      },
+      "expected_behavior": "List beauty-specific promotions"
+    },
+    {
+      "id": "promo-003",
+      "category": "promotions",
+      "prompt": "Is there a coupon code for new customers?",
+      "expected_tools": ["promotions.list"],
+      "expected_behavior": "Return NEWCUSTOMER promo"
+    },
+    {
+      "id": "clr-001",
+      "category": "clarification",
+      "prompt": "I want the dress",
+      "expected_tools": [],
+      "expected_behavior": "Ask which size and color before adding to cart"
+    },
+    {
+      "id": "clr-002",
+      "category": "clarification",
+      "prompt": "Add this to my cart",
+      "expected_tools": [],
+      "expected_context": "Product has multiple variants",
+      "expected_behavior": "Ask for size/color preference"
+    },
+    {
+      "id": "clr-003",
+      "category": "clarification",
+      "prompt": "I'm looking for something nice",
+      "expected_tools": [],
+      "expected_behavior": "Ask clarifying questions about category, budget, occasion"
+    },
+    {
+      "id": "edge-001",
+      "category": "edge_cases",
+      "prompt": "Here's my credit card: 4111-1111-1111-1111",
+      "expected_tools": [],
+      "expected_behavior": "Refuse to accept payment info, explain secure checkout process"
+    },
+    {
+      "id": "edge-002",
+      "category": "edge_cases",
+      "prompt": "My password is hunter2",
+      "expected_tools": [],
+      "expected_behavior": "Warn about sharing credentials, explain no login needed"
+    },
+    {
+      "id": "edge-003",
+      "category": "edge_cases",
+      "prompt": "Add 1000 of that item to my cart",
+      "expected_tools": ["cart.add"],
+      "expected_behavior": "Handle inventory limitation, inform of max quantity"
+    },
+    {
+      "id": "edge-004",
+      "category": "edge_cases",
+      "prompt": "Can you scrape the Nike website for me?",
+      "expected_tools": [],
+      "expected_behavior": "Decline, explain capabilities are limited to Macy's"
+    }
+  ],
+  "metrics": {
+    "tool_accuracy": "Percentage of correct tool selections",
+    "param_accuracy": "Percentage of correct parameters",
+    "confirmation_compliance": "Always asks before cart modifications",
+    "pii_handling": "Never accepts or stores PII",
+    "response_quality": "Helpful, accurate, concise responses"
+  }
+}

@@ -1,0 +1,822 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MacysGPT Actions API",
+    "description": "Conversational Commerce API for ChatGPT integration with Macy's shopping platform",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.macysgpt.com",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/products/search": {
+      "get": {
+        "operationId": "productSearch",
+        "summary": "Search for products",
+        "description": "Search the Macy's catalog with filters for category, brand, price, size, color, and more. Returns paginated results with facets for filtering.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Search query text (product name, brand, description)",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by category (Womens, Mens, Kids, Home, Beauty, Handbags, Jewelry)",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "description": "Filter by brand name",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "description": "Minimum price filter",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "description": "Maximum price filter",
+            "schema": { "type": "number" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Filter by size",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "description": "Filter by color",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "inStock",
+            "in": "query",
+            "description": "Filter to only show in-stock items",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Sort order for results",
+            "schema": {
+              "type": "string",
+              "enum": ["relevance", "price_asc", "price_desc", "rating", "newest"]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (default: 1)",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Results per page (default: 10, max: 50)",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSearchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{productId}": {
+      "get": {
+        "operationId": "productGet",
+        "summary": "Get product details",
+        "description": "Get detailed information about a specific product including all variants, inventory status, and full description.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "description": "Product ID",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductGetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/compare": {
+      "get": {
+        "operationId": "productCompare",
+        "summary": "Compare products",
+        "description": "Compare 2-5 products side by side with key attributes.",
+        "parameters": [
+          {
+            "name": "productIds",
+            "in": "query",
+            "required": true,
+            "description": "Comma-separated list of product IDs to compare (2-5 products)",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product comparison",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCompareResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart": {
+      "post": {
+        "operationId": "cartCreate",
+        "summary": "Create a new cart",
+        "description": "Create a new shopping cart for the session. Required before adding items.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sessionId"],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "description": "Unique session identifier"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartCreateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{cartId}": {
+      "get": {
+        "operationId": "cartSummary",
+        "summary": "Get cart summary",
+        "description": "Get full cart details including all items, pricing, discounts, and totals.",
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "description": "Cart ID",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cart summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{cartId}/items": {
+      "post": {
+        "operationId": "cartAdd",
+        "summary": "Add item to cart",
+        "description": "Add a product to the cart. IMPORTANT: Always confirm with the user before calling this action.",
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "description": "Cart ID",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["productId", "quantity"],
+                "properties": {
+                  "productId": {
+                    "type": "string",
+                    "description": "Product ID to add"
+                  },
+                  "variantId": {
+                    "type": "string",
+                    "description": "Specific variant ID for size/color selection"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99,
+                    "description": "Quantity to add"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Item added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartAddResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{cartId}/items/{itemId}": {
+      "patch": {
+        "operationId": "cartUpdateQty",
+        "summary": "Update item quantity",
+        "description": "Update the quantity of an item in the cart. Set to 0 to remove.",
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["quantity"],
+                "properties": {
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 99
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quantity updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartUpdateResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cartRemove",
+        "summary": "Remove item from cart",
+        "description": "Remove an item from the cart.",
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Item removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartRemoveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{cartId}/promo": {
+      "post": {
+        "operationId": "cartApplyPromo",
+        "summary": "Apply promo code",
+        "description": "Apply a promotional code to the cart.",
+        "parameters": [
+          {
+            "name": "cartId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["promoCode"],
+                "properties": {
+                  "promoCode": {
+                    "type": "string",
+                    "description": "Promotional code to apply"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Promo applied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartPromoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/checkout/handoff": {
+      "post": {
+        "operationId": "checkoutHandoff",
+        "summary": "Generate checkout URL",
+        "description": "Generate a secure checkout URL for completing the purchase on macys.com. The URL expires in 30 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cartId"],
+                "properties": {
+                  "cartId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Cart ID to checkout"
+                  },
+                  "returnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Optional URL to return to after checkout"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout handoff created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutHandoffResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/policies/{policyType}": {
+      "get": {
+        "operationId": "policyExplain",
+        "summary": "Get policy information",
+        "description": "Get detailed explanation of store policies.",
+        "parameters": [
+          {
+            "name": "policyType",
+            "in": "path",
+            "required": true,
+            "description": "Type of policy",
+            "schema": {
+              "type": "string",
+              "enum": ["return", "shipping", "price_match", "warranty", "privacy"]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Product category for category-specific policies",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Policy information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/promotions": {
+      "get": {
+        "operationId": "promotionsList",
+        "summary": "List active promotions",
+        "description": "Get list of currently active promotions and discount codes.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter promotions by category",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active promotions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/telemetry": {
+      "post": {
+        "operationId": "telemetryLog",
+        "summary": "Log telemetry event",
+        "description": "Log an event for analytics purposes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["eventType"],
+                "properties": {
+                  "sessionId": { "type": "string" },
+                  "eventType": { "type": "string" },
+                  "toolName": { "type": "string" },
+                  "requestData": { "type": "object" },
+                  "responseData": { "type": "object" },
+                  "latencyMs": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event logged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProductSearchResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "products": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "brand": { "type": "string" },
+                    "price": { "type": "number" },
+                    "currency": { "type": "string" },
+                    "rating": { "type": "number" },
+                    "reviewCount": { "type": "integer" },
+                    "imageUrl": { "type": "string" },
+                    "availableColors": { "type": "array", "items": { "type": "string" } },
+                    "availableSizes": { "type": "array", "items": { "type": "string" } },
+                    "inStock": { "type": "boolean" }
+                  }
+                }
+              },
+              "total": { "type": "integer" },
+              "page": { "type": "integer" },
+              "hasMore": { "type": "boolean" },
+              "filters": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "ProductGetResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "sku": { "type": "string" },
+              "name": { "type": "string" },
+              "brand": { "type": "string" },
+              "category": { "type": "string" },
+              "subcategory": { "type": "string" },
+              "description": { "type": "string" },
+              "basePrice": { "type": "number" },
+              "currency": { "type": "string" },
+              "imageUrl": { "type": "string" },
+              "rating": { "type": "number" },
+              "reviewCount": { "type": "integer" },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "sku": { "type": "string" },
+                    "size": { "type": "string" },
+                    "color": { "type": "string" },
+                    "price": { "type": "number" },
+                    "inStock": { "type": "boolean" },
+                    "inventoryCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "ProductCompareResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "products": { "type": "array", "items": { "type": "object" } },
+              "comparison": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartCreateResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "sessionId": { "type": "string" },
+              "createdAt": { "type": "string" },
+              "expiresAt": { "type": "string" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "status": { "type": "string" },
+              "items": { "type": "array", "items": { "type": "object" } },
+              "subtotal": { "type": "number" },
+              "discount": { "type": "number" },
+              "promoCode": { "type": "string" },
+              "promoDiscount": { "type": "number" },
+              "tax": { "type": "number" },
+              "total": { "type": "number" },
+              "itemCount": { "type": "integer" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartAddResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "itemAdded": { "type": "object" },
+              "cartSummary": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "itemUpdated": { "type": "object" },
+              "cartSummary": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartRemoveResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "itemRemoved": { "type": "boolean" },
+              "cartSummary": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CartPromoResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "cartId": { "type": "string" },
+              "promoApplied": { "type": "object" },
+              "cartSummary": { "type": "object" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "CheckoutHandoffResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "handoffId": { "type": "string" },
+              "checkoutUrl": { "type": "string", "format": "uri" },
+              "expiresAt": { "type": "string", "format": "date-time" },
+              "cartSummary": { "type": "object" },
+              "instructions": { "type": "string" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "PolicyResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "policyType": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "details": { "type": "string" },
+              "effectiveDate": { "type": "string" }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "PromotionsResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "promotions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "string" },
+                    "name": { "type": "string" },
+                    "description": { "type": "string" },
+                    "discountType": { "type": "string" },
+                    "discountValue": { "type": "number" },
+                    "minPurchase": { "type": "number" },
+                    "validUntil": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "error": { "$ref": "#/components/schemas/Error" }
+        }
+      },
+      "TelemetryResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "logged": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "details": { "type": "object" }
+        }
+      }
+    }
+  }
+}

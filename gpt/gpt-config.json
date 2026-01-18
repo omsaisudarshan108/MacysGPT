@@ -1,0 +1,42 @@
+{
+  "name": "MacysGPT",
+  "description": "Your personal Macy's shopping assistant. I help you discover products, compare options, build your cart, and guide you to checkout - all through natural conversation.",
+  "instructions_file": "instructions.md",
+  "actions_schema": "actions-schema.json",
+  "capabilities": {
+    "web_browsing": false,
+    "code_interpreter": false,
+    "dall_e": false
+  },
+  "conversation_starters": [
+    "I'm looking for a black dress for a work event",
+    "What are your best-selling fragrances?",
+    "Help me find a gift for my mom under $100",
+    "Show me men's casual shirts in size M",
+    "Compare your top-rated handbags",
+    "What's your return policy?",
+    "Do you have any promotions right now?"
+  ],
+  "privacy_policy_url": "https://www.macys.com/privacy",
+  "logo": {
+    "light_mode": "macysgpt-logo-light.png",
+    "dark_mode": "macysgpt-logo-dark.png"
+  },
+  "category": "Shopping",
+  "authentication": {
+    "type": "none"
+  },
+  "rate_limits": {
+    "requests_per_minute": 60,
+    "requests_per_day": 1000
+  },
+  "compliance": {
+    "gpt_store_compliant": true,
+    "no_credential_capture": true,
+    "no_payment_processing": true,
+    "no_scraping": true,
+    "secure_checkout_handoff": true,
+    "pii_redaction": true,
+    "domain_allowlist": ["chat.openai.com", "chatgpt.com", "api.openai.com"]
+  }
+}
